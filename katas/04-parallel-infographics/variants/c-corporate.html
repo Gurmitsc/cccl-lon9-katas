@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build With Claude Code, One Kata at a Time — LON9 CCCL</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .poster {
+      width: 760px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05), 0 20px 48px rgba(0,0,0,0.10);
+      overflow: hidden;
+    }
+
+    /* ── Header band ── */
+    .header {
+      background: linear-gradient(135deg, #0f2a5c 0%, #1a3f8a 60%, #1e4fa8 100%);
+      padding: 48px 48px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: "";
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .header::after {
+      content: "";
+      position: absolute;
+      bottom: -80px; left: 30%;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .series-label {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      color: #a8c4f0;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.15);
+      margin-bottom: 20px;
+    }
+
+    .header-title {
+      color: #ffffff;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+      max-width: 580px;
+      margin-bottom: 8px;
+    }
+
+    .header-title em {
+      font-style: normal;
+      color: #7ab3f0;
+    }
+
+    .header-subtitle {
+      color: #a8c4f0;
+      font-size: 15px;
+      font-weight: 400;
+      margin-top: 10px;
+    }
+
+    /* ── Status banner ── */
+    .status-bar {
+      background: #fff7ed;
+      border-bottom: 1px solid #fed7aa;
+      padding: 12px 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #ea580c;
+      flex-shrink: 0;
+    }
+
+    .status-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #9a3412;
+      letter-spacing: 0.2px;
+    }
+
+    .status-sub {
+      font-size: 13px;
+      color: #c2410c;
+      font-weight: 400;
+    }
+
+    /* ── Body ── */
+    .body {
+      padding: 40px 48px;
+    }
+
+    /* ── Key details grid ── */
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .detail-card {
+      background: #f8fafd;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .detail-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .detail-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .detail-icon {
+      font-size: 18px;
+      margin-bottom: 8px;
+      line-height: 1;
+      display: block;
+    }
+
+    .detail-card.highlight {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .detail-card.highlight .detail-value {
+      color: #1e40af;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 0 0 36px;
+    }
+
+    /* ── Two-column section ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+
+    .section-heading {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 14px;
+    }
+
+    /* ── About block ── */
+    .about-text {
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.7;
+    }
+
+    /* ── Prerequisites ── */
+    .prereq-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prereq-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: #1e293b;
+      font-weight: 500;
+    }
+
+    .prereq-list li::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #2563eb;
+      flex-shrink: 0;
+    }
+
+    .prereq-note {
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    /* ── CTA strip ── */
+    .cta-strip {
+      background: linear-gradient(135deg, #0f2a5c 0%, #1a3f8a 100%);
+      border-radius: 12px;
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .cta-left .cta-heading {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .cta-left .cta-sub {
+      font-size: 13px;
+      color: #a8c4f0;
+    }
+
+    .cta-button {
+      display: inline-block;
+      background: #ffffff;
+      color: #1a3f8a;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+
+    .cta-url {
+      font-size: 12px;
+      color: #7ab3f0;
+      margin-top: 6px;
+      font-family: "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      border-top: 1px solid #e2e8f0;
+      padding: 18px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-brand {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+
+    .footer-brand span {
+      color: #2563eb;
+    }
+
+    .footer-free {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #166534;
+      letter-spacing: 0.4px;
+    }
+
+    .free-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+  </style>
+</head>
+<body>
+  <div class="poster">
+
+    <!-- Header -->
+    <div class="header">
+      <div class="series-label">Central London &nbsp;|&nbsp; LON9 CCCL &mdash; Claude Code Kata</div>
+      <h1 class="header-title">
+        Build With <em>Claude Code</em>,<br>One Kata at a Time
+      </h1>
+      <p class="header-subtitle">A hands-on coding workshop for practitioners who build with AI</p>
+    </div>
+
+    <!-- Status banner -->
+    <div class="status-bar">
+      <div class="status-dot"></div>
+      <span class="status-text">Event is now full.</span>
+      <span class="status-sub">Waitlist is open &mdash; secure your place below.</span>
+    </div>
+
+    <!-- Body -->
+    <div class="body">
+
+      <!-- Key details -->
+      <div class="details-grid">
+        <div class="detail-card">
+          <span class="detail-icon">&#128197;</span>
+          <div class="detail-label">Date</div>
+          <div class="detail-value">Monday<br>29 June 2026</div>
+        </div>
+        <div class="detail-card">
+          <span class="detail-icon">&#128336;</span>
+          <div class="detail-label">Time</div>
+          <div class="detail-value">6:00 &ndash; 8:30 PM</div>
+        </div>
+        <div class="detail-card highlight">
+          <span class="detail-icon">&#128205;</span>
+          <div class="detail-label">Venue</div>
+          <div class="detail-value">Vonage Office<br>Shoreditch, London</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Two-column: About + Prerequisites -->
+      <div class="two-col">
+        <div>
+          <div class="section-heading">About the Session</div>
+          <p class="about-text">
+            Join fellow engineers and developers for an evening of structured, practical exercises
+            using Claude Code. Each kata is designed to build real fluency with AI-assisted development
+            &mdash; from agentic workflows to code review, refactoring, and beyond.
+            <br><br>
+            Whether you are just getting started or deepening an existing practice, this workshop
+            offers a focused, professional environment to level up alongside your peers.
+          </p>
+        </div>
+        <div>
+          <div class="section-heading">Prerequisites</div>
+          <ul class="prereq-list">
+            <li>Claude Code &mdash; installed &amp; authenticated</li>
+            <li>GitHub account</li>
+            <li>Git</li>
+            <li>GitHub CLI &nbsp;(<code style="font-size:12px;color:#475569;">gh</code>)</li>
+            <li>VS Code</li>
+          </ul>
+          <p class="prereq-note">Please have all prerequisites set up before attending.<br>No installation support will be available on the night.</p>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-strip">
+        <div class="cta-left">
+          <div class="cta-heading">Join the Waitlist</div>
+          <div class="cta-sub">Registration is managed via Luma. Spots released from the waitlist as they open.</div>
+          <div class="cta-url">luma.com/cccl.lon9</div>
+        </div>
+        <a href="https://luma.com/cccl.lon9" class="cta-button">Join Waitlist &rarr;</a>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="footer-brand"><span>CCCL</span> &nbsp;Claude Code Community London</div>
+      <div class="footer-free"><div class="free-dot"></div>Free to Attend</div>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build With Claude Code — LON9 CCCL Kata</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    @font-face {
+      font-family: 'SystemBold';
+      src: local('Arial Black'), local('Impact'), local('Helvetica Neue');
+    }
+
+    :root {
+      --yellow:  #FFE600;
+      --orange:  #FF5C00;
+      --pink:    #FF2D78;
+      --purple:  #7B2FFF;
+      --navy:    #0A0A2E;
+      --white:   #FFFFFF;
+      --teal:    #00E5CC;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--navy);
+    }
+
+    body {
+      font-family: 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+    }
+
+    .poster {
+      width: 680px;
+      background: var(--navy);
+      position: relative;
+      overflow: hidden;
+      border: 4px solid var(--yellow);
+    }
+
+    /* ---- decorative geometry ---- */
+    .geo-top-left {
+      position: absolute;
+      top: -40px;
+      left: -40px;
+      width: 200px;
+      height: 200px;
+      background: var(--purple);
+      transform: rotate(20deg);
+      z-index: 0;
+    }
+
+    .geo-top-right {
+      position: absolute;
+      top: -30px;
+      right: -50px;
+      width: 180px;
+      height: 180px;
+      background: var(--orange);
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    .geo-mid-right {
+      position: absolute;
+      top: 320px;
+      right: -60px;
+      width: 160px;
+      height: 160px;
+      background: var(--teal);
+      transform: rotate(35deg);
+      z-index: 0;
+    }
+
+    .geo-bottom-left {
+      position: absolute;
+      bottom: -50px;
+      left: -30px;
+      width: 220px;
+      height: 220px;
+      background: var(--pink);
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    .geo-bottom-right {
+      position: absolute;
+      bottom: -20px;
+      right: -20px;
+      width: 140px;
+      height: 140px;
+      background: var(--yellow);
+      transform: rotate(15deg);
+      z-index: 0;
+    }
+
+    /* dot grid overlay */
+    .dot-grid {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* ---- content layers ---- */
+    .content {
+      position: relative;
+      z-index: 1;
+      padding: 50px 50px 44px;
+    }
+
+    /* ---- eyebrow ---- */
+    .eyebrow {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      margin-bottom: 22px;
+    }
+
+    /* ---- main headline ---- */
+    .headline-block {
+      margin-bottom: 10px;
+    }
+
+    .headline-line1 {
+      display: block;
+      font-size: 58px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--white);
+      text-transform: uppercase;
+      letter-spacing: -1px;
+    }
+
+    .headline-line2 {
+      display: block;
+      font-size: 58px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--yellow);
+      text-transform: uppercase;
+      letter-spacing: -1px;
+      -webkit-text-stroke: 2px var(--yellow);
+    }
+
+    .headline-line3 {
+      display: block;
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--white);
+      text-transform: uppercase;
+      letter-spacing: -0.5px;
+    }
+
+    .headline-accent {
+      color: var(--orange);
+    }
+
+    /* ---- sub-title stripe ---- */
+    .subtitle-stripe {
+      background: var(--purple);
+      margin: 22px -50px;
+      padding: 14px 50px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .subtitle-stripe .event-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .subtitle-stripe .pipe {
+      color: var(--teal);
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    /* ---- details grid ---- */
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 26px;
+      margin-bottom: 26px;
+    }
+
+    .detail-card {
+      background: rgba(255,255,255,0.05);
+      border-left: 4px solid var(--orange);
+      padding: 14px 16px;
+    }
+
+    .detail-card.accent-teal  { border-left-color: var(--teal); }
+    .detail-card.accent-pink  { border-left-color: var(--pink); }
+    .detail-card.accent-yellow { border-left-color: var(--yellow); }
+
+    .detail-label {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 5px;
+    }
+
+    .detail-card.accent-teal  .detail-label { color: var(--teal); }
+    .detail-card.accent-pink  .detail-label { color: var(--pink); }
+    .detail-card.accent-yellow .detail-label { color: var(--yellow); }
+    .detail-card:not([class*="accent"]) .detail-label { color: var(--orange); }
+
+    .detail-value {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.25;
+    }
+
+    .detail-value.big {
+      font-size: 20px;
+    }
+
+    /* ---- waitlist banner ---- */
+    .waitlist-banner {
+      background: var(--pink);
+      margin: 0 -50px;
+      padding: 14px 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .waitlist-text {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--white);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .waitlist-badge {
+      background: var(--white);
+      color: var(--pink);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      white-space: nowrap;
+    }
+
+    /* ---- prerequisites ---- */
+    .prereqs-section {
+      margin-top: 26px;
+    }
+
+    .prereqs-label {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 12px;
+    }
+
+    .prereqs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .prereq-tag {
+      background: rgba(123, 47, 255, 0.35);
+      border: 1.5px solid var(--purple);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ---- RSVP block ---- */
+    .rsvp-block {
+      margin-top: 30px;
+      background: var(--yellow);
+      padding: 22px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .rsvp-left .rsvp-cta {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .rsvp-left .rsvp-url {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+      word-break: break-all;
+    }
+
+    .free-badge {
+      background: var(--navy);
+      color: var(--yellow);
+      font-size: 22px;
+      font-weight: 900;
+      padding: 14px 20px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-align: center;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .free-badge .free-sub {
+      display: block;
+      font-size: 10px;
+      color: var(--white);
+      letter-spacing: 0.18em;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* ---- footer ---- */
+    .footer {
+      padding: 18px 50px;
+      background: rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-org {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.45);
+    }
+
+    .footer-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .footer-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="poster">
+
+  <!-- decorative geometry -->
+  <div class="geo-top-left"></div>
+  <div class="geo-top-right"></div>
+  <div class="geo-mid-right"></div>
+  <div class="geo-bottom-left"></div>
+  <div class="geo-bottom-right"></div>
+  <div class="dot-grid"></div>
+
+  <div class="content">
+
+    <span class="eyebrow">Claude Code Community London</span>
+
+    <div class="headline-block">
+      <span class="headline-line1">Build With</span>
+      <span class="headline-line2">Claude Code</span>
+      <span class="headline-line3">One <span class="headline-accent">Kata</span> at a Time</span>
+    </div>
+
+  </div><!-- /content -->
+
+  <div class="subtitle-stripe">
+    <span class="event-name">Central London</span>
+    <span class="pipe">|</span>
+    <span class="event-name">LON9 CCCL — Claude Code Kata</span>
+  </div>
+
+  <div class="content" style="padding-top: 0; padding-bottom: 0;">
+
+    <div class="details-grid">
+
+      <div class="detail-card">
+        <div class="detail-label">Date</div>
+        <div class="detail-value big">Monday<br>29 June 2026</div>
+      </div>
+
+      <div class="detail-card accent-teal">
+        <div class="detail-label">Time</div>
+        <div class="detail-value big">6:00 – 8:30 PM</div>
+      </div>
+
+      <div class="detail-card accent-pink" style="grid-column: 1 / -1;">
+        <div class="detail-label">Venue</div>
+        <div class="detail-value">Vonage Office &nbsp;·&nbsp; Shoreditch, London</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="waitlist-banner">
+    <span class="waitlist-text">Event is full — waitlist now open</span>
+    <span class="waitlist-badge">Join Waitlist</span>
+  </div>
+
+  <div class="content" style="padding-top: 26px; padding-bottom: 0;">
+
+    <div class="prereqs-section">
+      <div class="prereqs-label">Prerequisites — bring these ready</div>
+      <div class="prereqs-list">
+        <span class="prereq-tag">Claude Code (installed &amp; authenticated)</span>
+        <span class="prereq-tag">GitHub account</span>
+        <span class="prereq-tag">git</span>
+        <span class="prereq-tag">gh CLI</span>
+        <span class="prereq-tag">VS Code</span>
+      </div>
+    </div>
+
+    <div class="rsvp-block">
+      <div class="rsvp-left">
+        <div class="rsvp-cta">RSVP / Join Waitlist</div>
+        <div class="rsvp-url">luma.com/cccl.lon9</div>
+      </div>
+      <div class="free-badge">
+        FREE
+        <span class="free-sub">No Cost</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <span class="footer-org">Claude Code Community London &nbsp;·&nbsp; #CCCL</span>
+    <div class="footer-dots">
+      <div class="footer-dot" style="background:#FFE600;"></div>
+      <div class="footer-dot" style="background:#FF5C00;"></div>
+      <div class="footer-dot" style="background:#FF2D78;"></div>
+      <div class="footer-dot" style="background:#7B2FFF;"></div>
+      <div class="footer-dot" style="background:#00E5CC;"></div>
+    </div>
+  </div>
+
+</div><!-- /poster -->
+
+</body>
+</html>

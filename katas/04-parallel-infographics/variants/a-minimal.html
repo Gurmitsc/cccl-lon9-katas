@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build With Claude Code, One Kata at a Time — LON9 CCCL</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #fafafa;
+    --grey-light: #e8e8e8;
+    --grey-mid: #999;
+    --accent: #c8102e;
+    --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background: var(--white);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--black);
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 48px 24px;
+  }
+
+  .poster {
+    width: 680px;
+    max-width: 100%;
+    background: var(--white);
+    position: relative;
+  }
+
+  /* ── Top rule ── */
+  .rule-top {
+    width: 100%;
+    height: 3px;
+    background: var(--black);
+    margin-bottom: 0;
+  }
+
+  .rule-accent {
+    width: 80px;
+    height: 3px;
+    background: var(--accent);
+    margin-bottom: 40px;
+  }
+
+  /* ── Header band ── */
+  .header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 18px 0 16px;
+    border-bottom: 1px solid var(--grey-light);
+    margin-bottom: 0;
+  }
+
+  .header-series {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+  }
+
+  .header-location {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+  }
+
+  /* ── Hero title block ── */
+  .hero {
+    padding: 64px 0 56px;
+    border-bottom: 1px solid var(--grey-light);
+  }
+
+  .kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+  }
+
+  .title {
+    font-size: 52px;
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--black);
+    max-width: 560px;
+  }
+
+  .title strong {
+    font-weight: 700;
+  }
+
+  /* ── Meta row ── */
+  .meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--grey-light);
+  }
+
+  .meta-cell {
+    padding: 32px 0;
+    border-right: 1px solid var(--grey-light);
+  }
+
+  .meta-cell:last-child {
+    border-right: none;
+    padding-left: 32px;
+  }
+
+  .meta-cell:nth-child(2) {
+    padding-left: 32px;
+  }
+
+  .meta-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+    margin-bottom: 8px;
+  }
+
+  .meta-value {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--black);
+  }
+
+  .meta-value.accent {
+    color: var(--accent);
+  }
+
+  /* ── Body split ── */
+  .body-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--grey-light);
+  }
+
+  .split-left {
+    padding: 40px 40px 40px 0;
+    border-right: 1px solid var(--grey-light);
+  }
+
+  .split-right {
+    padding: 40px 0 40px 40px;
+  }
+
+  .section-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+    margin-bottom: 20px;
+  }
+
+  /* Prerequisites list */
+  .prereq-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .prereq-list li {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--black);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.4;
+  }
+
+  .prereq-list li::before {
+    content: "";
+    display: block;
+    width: 4px;
+    height: 4px;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* Venue block */
+  .venue-name {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--black);
+    margin-bottom: 6px;
+  }
+
+  .venue-address {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--grey-mid);
+    line-height: 1.5;
+  }
+
+  .status-pill {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 5px 12px;
+    border: 1px solid var(--black);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--black);
+  }
+
+  /* ── RSVP footer ── */
+  .rsvp-footer {
+    padding: 36px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .rsvp-block {}
+
+  .rsvp-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+    margin-bottom: 8px;
+  }
+
+  .rsvp-url {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--black);
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 2px;
+  }
+
+  .rsvp-note {
+    font-size: 11px;
+    color: var(--grey-mid);
+    margin-top: 8px;
+    font-weight: 400;
+  }
+
+  .free-badge {
+    text-align: right;
+  }
+
+  .free-amount {
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--black);
+    line-height: 1;
+  }
+
+  .free-sub {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+    margin-top: 4px;
+  }
+
+  /* ── Bottom rule ── */
+  .rule-bottom {
+    width: 100%;
+    height: 1px;
+    background: var(--grey-light);
+    margin-top: 36px;
+  }
+
+  .footer-note {
+    padding-top: 16px;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<article class="poster">
+
+  <div class="rule-top"></div>
+  <div class="rule-accent"></div>
+
+  <header class="header">
+    <span class="header-series">Claude Code Community London</span>
+    <span class="header-location">Shoreditch &middot; London</span>
+  </header>
+
+  <section class="hero">
+    <p class="kicker">Kata Series &mdash; Session 9</p>
+    <h1 class="title">
+      Build With<br>
+      <strong>Claude Code,</strong><br>
+      One Kata<br>at a Time
+    </h1>
+  </section>
+
+  <section class="meta">
+    <div class="meta-cell">
+      <p class="meta-label">Date</p>
+      <p class="meta-value">Monday<br>29 June 2026</p>
+    </div>
+    <div class="meta-cell">
+      <p class="meta-label">Time</p>
+      <p class="meta-value">6:00 &ndash; 8:30 PM</p>
+    </div>
+    <div class="meta-cell">
+      <p class="meta-label">Event</p>
+      <p class="meta-value">LON9 CCCL<br>Claude Code Kata</p>
+    </div>
+  </section>
+
+  <div class="body-split">
+    <div class="split-left">
+      <p class="section-label">Prerequisites</p>
+      <ul class="prereq-list">
+        <li>Claude Code — installed &amp; authenticated</li>
+        <li>GitHub account</li>
+        <li>git</li>
+        <li>gh CLI</li>
+        <li>VS Code</li>
+      </ul>
+    </div>
+    <div class="split-right">
+      <p class="section-label">Venue</p>
+      <p class="venue-name">Vonage Office</p>
+      <p class="venue-address">Shoreditch<br>London</p>
+      <span class="status-pill">Event Full &mdash; Waitlist Open</span>
+    </div>
+  </div>
+
+  <footer class="rsvp-footer">
+    <div class="rsvp-block">
+      <p class="rsvp-label">RSVP &amp; Waitlist</p>
+      <a class="rsvp-url" href="https://luma.com/cccl.lon9">luma.com/cccl.lon9</a>
+      <p class="rsvp-note">Join the waitlist — spaces may become available</p>
+    </div>
+    <div class="free-badge">
+      <p class="free-amount">Free</p>
+      <p class="free-sub">No charge to attend</p>
+    </div>
+  </footer>
+
+  <div class="rule-bottom"></div>
+  <div class="footer-note">
+    <span>Central London &mdash; LON9 CCCL</span>
+    <span>29 June 2026</span>
+  </div>
+
+</article>
+
+</body>
+</html>

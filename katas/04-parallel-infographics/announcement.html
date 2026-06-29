@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build With Claude Code, One Kata at a Time — LON9 CCCL</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /*
+   * Claude brand — vibrant edition
+   * --coral:    #E05A22  (pushed from D97757 — full-saturation orange-coral)
+   * --amber:    #F0A020  (warm gold — secondary punch)
+   * --charcoal: #1C1917  (rich near-black)
+   * --cream:    #FAF7F2  (warm off-white)
+   * --sand:     #EDE3D8  (mid beige for card fills)
+   */
+
+  :root {
+    --coral:     #E05A22;
+    --amber:     #F0A020;
+    --charcoal:  #1C1917;
+    --cream:     #FAF7F2;
+    --sand:      #EDE3D8;
+    --sand-dark: #D9CBBF;
+    --ink:       #2B1F18;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    /* Very dark warm bg makes the cream poster leap off the page */
+    background: #140F0C;
+  }
+
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 48px 24px;
+  }
+
+  .poster {
+    width: 700px;
+    max-width: 100%;
+    background: var(--cream);
+    border: 1px solid var(--sand-dark);
+    box-shadow: 0 24px 80px rgba(224,90,34,0.25), 0 4px 16px rgba(0,0,0,0.5);
+    overflow: hidden;
+  }
+
+  /* ── TOP ACCENT RULES — both in Claude colours ── */
+  .rule-top    { width: 100%; height: 5px; background: var(--coral); }
+  .rule-accent { width: 56px; height: 5px; background: var(--amber); }
+
+  /* ── HEADER — charcoal with big coral bloom ── */
+  .header {
+    background: var(--charcoal);
+    padding: 40px 48px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* dot-grid */
+  .header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.055) 1px, transparent 1px);
+    background-size: 26px 26px;
+    pointer-events: none;
+  }
+
+  /* massive coral bloom top-right */
+  .header::after {
+    content: "";
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 360px; height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(224,90,34,0.55) 0%, rgba(240,160,32,0.18) 45%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* series label pill */
+  .series-pill {
+    display: inline-block;
+    position: relative;
+    z-index: 1;
+    background: rgba(224,90,34,0.18);
+    border: 1px solid rgba(224,90,34,0.45);
+    color: #F0A878;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 5px 13px;
+    border-radius: 20px;
+    margin-bottom: 22px;
+  }
+
+  /* big editorial title */
+  .title {
+    position: relative;
+    z-index: 1;
+    font-size: 52px;
+    font-weight: 300;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--cream);
+    max-width: 560px;
+  }
+
+  /* "Claude Code," punches out in full coral */
+  .title strong {
+    font-weight: 800;
+    color: var(--coral);
+  }
+
+  /* ── STATUS BAR — coral-tinted, not subtle ── */
+  .status-bar {
+    background: #FDF0E8;
+    border-bottom: 2px solid var(--coral);
+    padding: 11px 48px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .status-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--coral);
+    flex-shrink: 0;
+    box-shadow: 0 0 0 3px rgba(224,90,34,0.22);
+  }
+
+  .status-text {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--charcoal);
+    letter-spacing: 0.01em;
+  }
+
+  .status-sub {
+    font-size: 12.5px;
+    color: #7A4020;
+    font-weight: 400;
+  }
+
+  /* ── META ROW — labels in coral ── */
+  .meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border-bottom: 1px solid var(--sand-dark);
+    background: var(--cream);
+  }
+
+  .meta-cell {
+    padding: 28px 0;
+    border-right: 1px solid var(--sand-dark);
+    padding-left: 48px;
+  }
+
+  .meta-cell:first-child { padding-left: 48px; }
+  .meta-cell:last-child  { border-right: none; }
+
+  .meta-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 7px;
+  }
+
+  .meta-value {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--charcoal);
+  }
+
+  /* ── BODY ── */
+  .body {
+    padding: 36px 48px;
+    background: var(--cream);
+  }
+
+  /* two-column layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 32px;
+  }
+
+  .section-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 14px;
+  }
+
+  .about-text {
+    font-size: 13.5px;
+    color: #4A3428;
+    line-height: 1.75;
+  }
+
+  /* prereq tags — coral border, sand fill */
+  .prereq-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .prereq-tag {
+    background: var(--sand);
+    border: 1.5px solid var(--coral);
+    color: var(--charcoal);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── WAITLIST BANNER — vivid coral strip ── */
+  .waitlist-banner {
+    background: var(--coral);
+    margin: 0 -48px;
+    padding: 15px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .waitlist-text {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .waitlist-badge {
+    background: var(--charcoal);
+    color: var(--cream);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    white-space: nowrap;
+  }
+
+  /* ── CTA STRIP — charcoal with amber button ── */
+  .cta-strip {
+    background: var(--charcoal);
+    padding: 26px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .cta-left .cta-heading {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 3px;
+  }
+
+  .cta-left .cta-url {
+    font-size: 12px;
+    color: rgba(250,247,242,0.4);
+    font-family: "SFMono-Regular", "Consolas", monospace;
+    margin-top: 5px;
+  }
+
+  /* amber button = max contrast + warmth punch */
+  .cta-button {
+    display: inline-block;
+    background: var(--amber);
+    color: var(--charcoal);
+    font-size: 12.5px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    padding: 13px 24px;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+
+  .cta-button:hover { background: #E09010; }
+
+  /* ── FOOTER — "Free" in coral, brand in sand ── */
+  .footer {
+    background: var(--sand);
+    border-top: 2px solid var(--coral);
+    padding: 20px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .footer-left {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .free-word {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--coral);
+    line-height: 1;
+  }
+
+  .free-sub {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #8A6050;
+  }
+
+  .footer-brand {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #A08070;
+    text-align: right;
+  }
+
+  .footer-brand span {
+    color: var(--coral);
+  }
+</style>
+</head>
+<body>
+
+<article class="poster">
+
+  <!-- Top accent rules (A) -->
+  <div class="rule-top"></div>
+  <div class="rule-accent"></div>
+
+  <!-- Header: dark + dot-grid (B) + series pill (C) + editorial title (A) -->
+  <div class="header">
+    <div class="series-pill">Central London &nbsp;·&nbsp; LON9 CCCL &mdash; Claude Code Kata</div>
+    <h1 class="title">
+      Build With<br>
+      <strong>Claude Code,</strong><br>
+      One Kata at a Time
+    </h1>
+  </div>
+
+  <!-- Status bar (C) -->
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    <span class="status-text">This event is full.</span>
+    <span class="status-sub">&nbsp;Waitlist is open &mdash; join below.</span>
+  </div>
+
+  <!-- Meta row (A) -->
+  <div class="meta">
+    <div class="meta-cell">
+      <div class="meta-label">Date</div>
+      <div class="meta-value">Monday<br>29 June 2026</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-label">Time</div>
+      <div class="meta-value">6:00 &ndash; 8:30 PM</div>
+    </div>
+    <div class="meta-cell">
+      <div class="meta-label">Venue</div>
+      <div class="meta-value">Vonage Office<br>Shoreditch, London</div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="body">
+
+    <!-- Two-column (C): about + prereq tags (B) -->
+    <div class="two-col">
+      <div>
+        <div class="section-label">About the session</div>
+        <p class="about-text">
+          Short exercises, each under five minutes, with a single goal: complete every one.
+          Arrive with Claude Code ready and spend the evening actually shipping — no slides,
+          no passive listening.
+        </p>
+      </div>
+      <div>
+        <div class="section-label">What to bring</div>
+        <div class="prereq-tags">
+          <span class="prereq-tag">Claude Code</span>
+          <span class="prereq-tag">GitHub account</span>
+          <span class="prereq-tag">git</span>
+          <span class="prereq-tag">gh CLI</span>
+          <span class="prereq-tag">VS Code</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Waitlist banner (B) -->
+    <div class="waitlist-banner">
+      <span class="waitlist-text">Event full &mdash; waitlist now open</span>
+      <span class="waitlist-badge">Join Waitlist</span>
+    </div>
+
+    <!-- CTA strip (C) -->
+    <div class="cta-strip">
+      <div class="cta-left">
+        <div class="cta-heading">Secure your waitlist place</div>
+        <div class="cta-url">luma.com/cccl.lon9</div>
+      </div>
+      <a href="https://luma.com/cccl.lon9" class="cta-button">Join the Waitlist &rarr;</a>
+    </div>
+
+  </div>
+
+  <!-- Footer: "Free" (A) + brand (C) -->
+  <div class="footer">
+    <div class="footer-left">
+      <span class="free-word">Free</span>
+      <span class="free-sub">No cost to attend</span>
+    </div>
+    <div class="footer-brand">
+      <span>CCCL</span> &nbsp;Claude Code Community London
+    </div>
+  </div>
+
+</article>
+
+</body>
+</html>

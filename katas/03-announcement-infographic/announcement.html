@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code Kata — Central London LON9</title>
+  <style>
+    /* Claude brand palette */
+    /* --coral:   #D97757 | --cream: #FAF7F2 | --sand: #EDE3D8 | --charcoal: #1C1917 */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Keyframes ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(217,119,87,0.0); }
+      50%       { box-shadow: 0 0 0 8px rgba(217,119,87,0.18); }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position:  200% center; }
+    }
+    @keyframes orb {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.28; }
+      33%       { transform: translate(18px, -12px) scale(1.08); opacity: 0.38; }
+      66%       { transform: translate(-10px, 10px) scale(0.95); opacity: 0.22; }
+    }
+    @keyframes slideTag {
+      from { opacity: 0; transform: translateX(-12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes popIn {
+      0%   { opacity: 0; transform: scale(0.8); }
+      70%  { transform: scale(1.06); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes ctaPulse {
+      0%, 100% { transform: scale(1); }
+      50%       { transform: scale(1.015); }
+    }
+
+    body {
+      background: #EDE3D8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+
+    .poster {
+      background: #FAF7F2;
+      border: 1px solid #D9CDBF;
+      border-radius: 20px;
+      max-width: 680px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(92,61,46,0.18);
+      animation: fadeUp 0.6s ease both;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: #1C1917;
+      padding: 2.5rem 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Animated coral orb */
+    .header::before {
+      content: "";
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      right: -60px;
+      top: -80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(217,119,87,0.55) 0%, transparent 70%);
+      animation: orb 6s ease-in-out infinite;
+    }
+
+    /* Second smaller orb */
+    .header::after {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      left: 20px;
+      bottom: -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(217,119,87,0.25) 0%, transparent 70%);
+      animation: orb 9s ease-in-out infinite reverse;
+    }
+
+    .eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #D97757;
+      margin-bottom: 0.75rem;
+      position: relative;
+      z-index: 1;
+      animation: fadeIn 0.5s 0.3s ease both;
+    }
+
+    .title {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #FAF7F2;
+      position: relative;
+      z-index: 1;
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+
+    .subtitle {
+      margin-top: 0.6rem;
+      font-size: 1rem;
+      color: rgba(250,247,242,0.7);
+      font-weight: 400;
+      position: relative;
+      z-index: 1;
+      animation: fadeUp 0.6s 0.55s ease both;
+    }
+
+    /* ── Body ── */
+    .body {
+      padding: 2rem 2.5rem;
+    }
+
+    .tagline {
+      font-size: 1rem;
+      color: #5C3D2E;
+      line-height: 1.6;
+      margin-bottom: 1.75rem;
+      border-left: 3px solid #D97757;
+      padding-left: 1rem;
+      animation: slideTag 0.5s 0.7s ease both;
+    }
+
+    /* ── Details grid ── */
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .detail-card {
+      background: #F2EBE2;
+      border: 1px solid #D9CDBF;
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: fadeUp 0.5s ease both;
+    }
+    .detail-card:nth-child(1) { animation-delay: 0.8s; }
+    .detail-card:nth-child(2) { animation-delay: 0.9s; }
+    .detail-card:nth-child(3) { animation-delay: 1.0s; }
+
+    .detail-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(92,61,46,0.12);
+    }
+
+    .detail-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #D97757;
+      margin-bottom: 0.3rem;
+    }
+
+    .detail-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #1C1917;
+      line-height: 1.4;
+    }
+
+    /* ── Prerequisites ── */
+    .prereqs {
+      background: #F2EBE2;
+      border: 1px solid #D9CDBF;
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1.75rem;
+      animation: fadeUp 0.5s 1.1s ease both;
+    }
+
+    .prereqs-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #D97757;
+      margin-bottom: 0.6rem;
+    }
+
+    .prereqs-list {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .prereqs-list li {
+      background: #EDE3D8;
+      border: 1px solid #C8B8A8;
+      border-radius: 6px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.78rem;
+      color: #3D2B1F;
+      font-weight: 500;
+      animation: popIn 0.35s ease both;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .prereqs-list li:nth-child(1) { animation-delay: 1.15s; }
+    .prereqs-list li:nth-child(2) { animation-delay: 1.25s; }
+    .prereqs-list li:nth-child(3) { animation-delay: 1.35s; }
+    .prereqs-list li:nth-child(4) { animation-delay: 1.45s; }
+    .prereqs-list li:nth-child(5) { animation-delay: 1.55s; }
+
+    .prereqs-list li:hover {
+      background: #D97757;
+      border-color: #D97757;
+      color: #FAF7F2;
+    }
+
+    /* ── Notice ── */
+    .notice {
+      background: rgba(217,119,87,0.08);
+      border: 1px solid rgba(217,119,87,0.35);
+      border-radius: 12px;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.5s 1.6s ease both;
+      animation-name: pulseGlow, fadeUp;
+      animation-duration: 2.5s, 0.5s;
+      animation-delay: 2s, 1.6s;
+      animation-timing-function: ease-in-out, ease;
+      animation-iteration-count: infinite, 1;
+      animation-fill-mode: none, both;
+    }
+
+    .notice-icon {
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    .notice-text {
+      font-size: 0.875rem;
+      color: #5C3D2E;
+      line-height: 1.5;
+    }
+
+    .notice-text strong {
+      color: #1C1917;
+    }
+
+    /* ── CTA ── */
+    .cta {
+      display: block;
+      text-align: center;
+      background: #D97757;
+      color: #FAF7F2;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 0.9rem 1.5rem;
+      border-radius: 12px;
+      letter-spacing: 0.02em;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.5s 1.75s ease both, ctaPulse 2.8s 2.5s ease-in-out infinite;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    /* Shimmer sweep on the CTA */
+    .cta::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        transparent 35%,
+        rgba(255,255,255,0.28) 50%,
+        transparent 65%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 2.4s 2s ease-in-out infinite;
+    }
+
+    .cta:hover {
+      background: #c4643e;
+      transform: translateY(-2px);
+    }
+    .cta:active { transform: translateY(0); }
+
+    /* ── Footer ── */
+    .footer {
+      padding: 1rem 2.5rem 1.5rem;
+      text-align: center;
+      font-size: 0.72rem;
+      color: #9C8070;
+      border-top: 1px solid #D9CDBF;
+      animation: fadeIn 0.5s 2s ease both;
+    }
+  </style>
+</head>
+<body>
+  <article class="poster">
+    <div class="header">
+      <p class="eyebrow">Central London · LON9 CCCL</p>
+      <h1 class="title">Build With Claude Code,<br>One Kata at a Time</h1>
+      <p class="subtitle">A hands-on workshop — skip the slides, spend the evening shipping.</p>
+    </div>
+
+    <div class="body">
+      <p class="tagline">
+        Short exercises. Each under five minutes. The goal is simple: complete every one.
+      </p>
+
+      <div class="details">
+        <div class="detail-card">
+          <div class="detail-label">Date</div>
+          <div class="detail-value">Monday, 29 June 2026</div>
+        </div>
+        <div class="detail-card">
+          <div class="detail-label">Time</div>
+          <div class="detail-value">6:00 – 8:30 PM</div>
+        </div>
+        <div class="detail-card" style="grid-column: span 2;">
+          <div class="detail-label">Venue</div>
+          <div class="detail-value">Vonage office, Shoreditch, London</div>
+        </div>
+      </div>
+
+      <div class="prereqs">
+        <div class="prereqs-label">What to bring</div>
+        <ul class="prereqs-list">
+          <li>Claude Code (installed &amp; authenticated)</li>
+          <li>GitHub account</li>
+          <li>git</li>
+          <li>gh CLI</li>
+          <li>VS Code</li>
+        </ul>
+      </div>
+
+      <div class="notice">
+        <div class="notice-icon">&#128274;</div>
+        <div class="notice-text">
+          <strong>This event is full</strong> — but waitlist spots open up.<br>
+          Grab a spot and you'll be notified if space becomes available.
+        </div>
+      </div>
+
+      <a class="cta" href="https://luma.com/cccl.lon9">Join the Waitlist &rarr;</a>
+    </div>
+
+    <div class="footer">Free event &nbsp;&middot;&nbsp; luma.com/cccl.lon9</div>
+  </article>
+</body>
+</html>
